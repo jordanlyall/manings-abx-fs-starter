@@ -13,7 +13,11 @@ This repo has a working example for one token: pack/ (the output shape) and
 lookup/index.html (how to read and decode the contract). Read both first.
 
 Steps:
-1. Install the ABX skill and read how ABX FS uploads work.
+1. Set up ABX (needs Node 22.13+), then restart yourself so the skill loads:
+     npm install -g @artblocks/abx-cli@latest
+     abx skill install
+     abx doctor
+   Then run `abx utils` and read how ABX FS uploads work.
 2. Write a script that reads all 1,337 tokens from a public Ethereum RPC
    (cache results locally so it can resume).
 3. Save each trait layer (Type, Body, Eyes, Headwear) ONCE per trait value,
