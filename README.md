@@ -33,8 +33,7 @@ Everything comes from the contract. Call `tokenURI(id)` for id 1 to 1337:
 
 1. Open `docs/AGENT_PROMPT.md` and paste it into your agent (Claude Code, Codex, etc.).
 2. It installs the ABX skill, pulls all 1,337 tokens, stores each trait layer and
-   each biome's tiles once,
-   writes the index and uploads to ABX FS on Base Sepolia (testnet) first.
+   each biome's tiles once, writes the index and uploads to ABX FS on Base Sepolia (testnet) first.
    Expect about 2-4 MB: a few dollars on Base mainnet.
 3. Check it, then upload to mainnet from your own wallet when you're happy.
 
