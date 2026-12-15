@@ -2,43 +2,126 @@
   "name": "The Manings: asset pack",
   "artist": "Maning (https://x.com/Maniinng)",
   "collection": "The Manings, 1,337 fully onchain pixel characters",
-  "contract": { "chain": "ethereum", "address": "0xb57f168a86bf9e32dcb273b5dd1319674219e018" },
+  "contract": {
+    "chain": "ethereum",
+    "address": "0xb57f168a86bf9e32dcb273b5dd1319674219e018"
+  },
   "license": "CC0 1.0",
   "scale": "PNGs are native pixel size. Scale with nearest-neighbor; render with image-rendering: pixelated.",
-  "how_to_use": "Paths are relative to this file. Filter tokens by biome or trait, then load that biome's tiles/objects/enemies once.",
-
+  "how_to_use": "Paths are relative to this file. Filter tokens by biome or trait. Load a biome's tiles/objects/enemies once. Build a character from its trait layers, or use the per-token static/idle images.",
   "biomes": {
     "Lab": {
       "background": "biomes/lab/background.png",
-      "tiles":   [{ "path": "biomes/lab/tiles/ground-1.png", "native_px": [16, 16], "description": "Ground tile" }],
-      "objects": [{ "path": "biomes/lab/objects/wall-monitor.png", "native_px": [16, 16], "description": "Wall monitor" }],
-      "enemies": [{ "path": "biomes/lab/enemies/the-guy-1337.png", "native_px": [68, 34], "frames": 2, "description": "Walk, 2 frames side by side" }]
+      "tiles": [
+        {
+          "path": "biomes/lab/tiles/ground-1.png",
+          "native_px": [
+            16,
+            16
+          ],
+          "description": "Ground tile"
+        }
+      ],
+      "objects": [
+        {
+          "path": "biomes/lab/objects/wall-monitor.png",
+          "native_px": [
+            16,
+            16
+          ],
+          "description": "Wall monitor"
+        }
+      ],
+      "enemies": [
+        {
+          "path": "biomes/lab/enemies/the-guy-1337.png",
+          "native_px": [
+            68,
+            34
+          ],
+          "frames": 2,
+          "description": "Walk, 2 frames side by side"
+        }
+      ]
     }
   },
-
-  "traits": {
-    "Type": ["Skull green"],
-    "Body": ["Bombert"],
-    "Eyes": ["Viking"],
-    "Headwear": ["Hat"],
-    "Biome": ["Lab"]
+  "biome_values": [
+    "Lab"
+  ],
+  "layer_order": [
+    "Type",
+    "Body",
+    "Eyes",
+    "Headwear"
+  ],
+  "layers": {
+    "Type": {
+      "Skull green": {
+        "path": "layers/type/skull-green.png",
+        "native_px": [
+          160,
+          32
+        ],
+        "frames": 5
+      }
+    },
+    "Body": {
+      "Bombert": {
+        "path": "layers/body/bombert.png",
+        "native_px": [
+          160,
+          32
+        ],
+        "frames": 5
+      }
+    },
+    "Eyes": {
+      "Viking": {
+        "path": "layers/eyes/viking.png",
+        "native_px": [
+          160,
+          32
+        ],
+        "frames": 5
+      }
+    },
+    "Headwear": {
+      "Hat": {
+        "path": "layers/headwear/hat.png",
+        "native_px": [
+          160,
+          32
+        ],
+        "frames": 5
+      }
+    }
   },
-
   "tokens": {
     "1061": {
       "biome": "Lab",
-      "attributes": { "Type": "Skull green", "Body": "Bombert", "Eyes": "Viking", "Headwear": "Hat", "Level Length": "Small", "Objective": "Collect" },
+      "attributes": {
+        "Type": "Skull green",
+        "Body": "Bombert",
+        "Eyes": "Viking",
+        "Headwear": "Hat",
+        "Level Length": "Small",
+        "Objective": "Collect"
+      },
       "character": {
         "static": "tokens/1061/static.png",
-        "idle":   { "path": "tokens/1061/idle.png", "native_px": [160, 32], "frames": 5 },
-        "layers": {
-          "type": "tokens/1061/layers/type.png",
-          "body": "tokens/1061/layers/body.png",
-          "eyes": "tokens/1061/layers/eyes.png",
-          "headwear": "tokens/1061/layers/headwear.png"
+        "idle": {
+          "path": "tokens/1061/idle.png",
+          "native_px": [
+            160,
+            32
+          ],
+          "frames": 5
         }
       },
-      "level": "tokens/1061/level.html"
+      "level": {
+        "onchain": true,
+        "how": "Call tokenURI(1061) on the contract; animation_url is the playable level (base64 HTML). Not copied here."
+      }
     }
   }
 }

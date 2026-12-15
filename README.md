@@ -24,15 +24,18 @@ Everything comes from the contract. Call `tokenURI(id)` for id 1 to 1337:
 - `image`: an SVG with 5 PNG layers (320x192 biome background, then Type, Body,
   Eyes and Headwear as idle strips of 32x32 frames)
 - `animation_url`: a self-contained HTML playable level. The tiles, objects and
-  enemies in `pack/` were cut from this.
+  enemies in `pack/` were cut from this. The levels stay in the contract; the pack
+  points to them instead of copying them (they would add ~134 MB).
 
 `lookup/index.html` shows how to read and decode it in the browser with no API key.
 
 ## Build the full pack
 
 1. Open `docs/AGENT_PROMPT.md` and paste it into your agent (Claude Code, Codex, etc.).
-2. It installs the ABX skill, pulls all 1,337 tokens, groups shared tiles by biome,
+2. It installs the ABX skill, pulls all 1,337 tokens, stores each trait layer and
+   each biome's tiles once,
    writes the index and uploads to ABX FS on Base Sepolia (testnet) first.
+   Expect about 2-4 MB: a few dollars on Base mainnet.
 3. Check it, then upload to mainnet from your own wallet when you're happy.
 
 ## How ABX FS works, in one paragraph

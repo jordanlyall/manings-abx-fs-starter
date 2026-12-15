@@ -16,12 +16,18 @@ Steps:
 1. Install the ABX skill and read how ABX FS uploads work.
 2. Write a script that reads all 1,337 tokens from a public Ethereum RPC
    (cache results locally so it can resume).
-3. For each token, save its layers and a static + idle character image.
+3. Save each trait layer (Type, Body, Eyes, Headwear) ONCE per trait value,
+   not once per token. Tokens share traits, so this is a few hundred files,
+   not thousands. Per token, save only a static + idle character image.
 4. Pull tiles, objects and enemies out of the playable levels. They repeat
    per biome, so store each biome's set once, not per token.
+   Do NOT copy the playable levels themselves (~100 KB each, ~134 MB total).
+   They're already onchain: the manifest points to tokenURI(id).animation_url.
 5. Write manifest.json using docs/manifest-draft.json as the shape, and an
    llms.txt that tells an agent how to use the pack.
-6. Upload to ABX FS on Base Sepolia (testnet). Show me the URL and the cost.
+6. Before uploading, print the total size. It should be roughly 2-4 MB.
+   If it's much bigger, something is being duplicated: fix that first.
+7. Upload to ABX FS on Base Sepolia (testnet). Show me the URL and the cost.
    Don't upload to mainnet until I say so.
 
 Keep files small: native-size PNGs, and note in the manifest how to scale them.
