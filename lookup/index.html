@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Manings: token lookup</title>
+<style>
+  :root { --bg:#0d0f14; --panel:#161a22; --line:#2a3140; --text:#e8ecf2; --dim:#8b95a7; --accent:#9be15d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  main { max-width:880px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--dim); margin:0 0 24px; }
+  form { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+  input { background:var(--panel); border:1px solid var(--line); color:var(--text); font:inherit; padding:10px 12px; width:140px; border-radius:6px; }
+  button, .btn { background:var(--panel); border:1px solid var(--line); color:var(--text); font:inherit; padding:10px 14px; border-radius:6px; cursor:pointer; text-decoration:none; display:inline-block; }
+  button.primary { background:var(--accent); color:#0d0f14; border-color:var(--accent); font-weight:700; }
+  button:hover, .btn:hover { border-color:var(--dim); }
+  #status { color:var(--dim); min-height:1.5em; }
+  #card { display:none; }
+  .top { display:grid; grid-template-columns:320px 1fr; gap:24px; align-items:start; }
+  @media (max-width:640px) { .top { grid-template-columns:1fr; } }
+  .art { width:320px; height:320px; background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .art img { width:100%; height:100%; image-rendering:pixelated; display:block; }
+  h2 { font-size:18px; margin:0 0 12px; }
+  table { border-collapse:collapse; width:100%; }
+  td { padding:6px 0; border-bottom:1px solid var(--line); }
+  td:first-child { color:var(--dim); width:40%; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  h3 { font-size:15px; margin:32px 0 12px; color:var(--dim); font-weight:400; }
+  .layers { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .layer { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .layer canvas { width:100%; image-rendering:pixelated; background:repeating-conic-gradient(#1d222c 0 25%, #232936 0 50%) 0 0/12px 12px; display:block; margin-bottom:8px; }
+  .layer b { display:block; font-size:13px; }
+  .layer span { color:var(--dim); font-size:12px; display:block; margin-bottom:6px; }
+  .layer a { color:var(--accent); font-size:12px; margin-right:10px; }
+  #game { display:none; margin-top:16px; width:100%; aspect-ratio:16/10; border:1px solid var(--line); border-radius:8px; background:#000; }
+  footer { margin-top:48px; color:var(--dim); font-size:12px; }
+  footer a { color:var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Manings: token lookup</h1>
+  <p class="sub">Type a token ID (1 to 1337). Everything below is read live from the Ethereum contract. No server, no API key.</p>
+
+  <form id="f">
+    <input id="id" type="number" min="1" max="1337" placeholder="e.g. 1061" required>
+    <button class="primary" type="submit">Show</button>
+    <button type="button" id="rand">Random</button>
+  </form>
+  <div id="status"></div>
+
+  <section id="card">
+    <div class="top">
+      <div class="art"><img id="art" alt=""></div>
+      <div>
+        <h2 id="name"></h2>
+        <table id="traits"></table>
+        <div class="row">
+          <button id="play">Play this Maning's level</button>
+          <a class="btn" id="dlsvg" download>Character SVG</a>
+          <a class="btn" id="dlsheet" download>Sprite sheet PNG</a>
+          <a class="btn" id="dljson" download>Metadata JSON</a>
+        </div>
+      </div>
+    </div>
+    <iframe id="game" title="Playable level" sandbox="allow-scripts"></iframe>
+
+    <h3>Layers, pulled out of the onchain art. Native size, or 20x for editing.</h3>
+    <div class="layers" id="layers"></div>
+  </section>
+
+  <footer>
+    Art: <a href="https://maning.art/themanings/" target="_blank" rel="noopener">The Manings</a> by <a href="https://x.com/Maniinng" target="_blank" rel="noopener">Maning</a>, CC0.
+    Contract 0xb57f168a86bf9e32dcb273b5dd1319674219e018 on Ethereum.
+    For agents: see <a href="llms.txt">llms.txt</a>.
+  </footer>
+</main>
+
+<script>
+const CONTRACT = "0xb57f168a86bf9e32dcb273b5dd1319674219e018";
+const RPCS = ["https://ethereum-rpc.publicnode.com", "https://cloudflare-eth.com", "https://rpc.ankr.com/eth"];
+const SUPPLY = 1337;
+const SCALE = 20;
+const $ = (id) => document.getElementById(id);
+let current = null;
+
+async function ethCall(data) {
+  let lastErr;
+  for (const rpc of RPCS) {
+    try {
+      const r = await fetch(rpc, { method:"POST", headers:{ "content-type":"application/json" },
+        body: JSON.stringify({ jsonrpc:"2.0", id:1, method:"eth_call", params:[{ to:CONTRACT, data }, "latest"] }) });
+      const j = await r.json();
+      if (j.result && j.result !== "0x") return j.result;
+      lastErr = new Error(j.error?.message || "empty result");
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+function decodeString(hex) {
+  const b = hex.slice(2);
+  const len = parseInt(b.slice(64, 128), 16);
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = parseInt(b.substr(128 + i * 2, 2), 16);
+  return new TextDecoder().decode(bytes);
+}
+
+function parseDataJson(uri) {
+  const [head, body] = [uri.slice(0, uri.indexOf(",")), uri.slice(uri.indexOf(",") + 1)];
+  return JSON.parse(head.includes("base64") ? new TextDecoder().decode(Uint8Array.from(atob(body), c => c.charCodeAt(0))) : decodeURIComponent(body));
+}
+
+function b64ToText(dataUri) {
+  return new TextDecoder().decode(Uint8Array.from(atob(dataUri.split(",")[1]), c => c.charCodeAt(0)));
+}
+
+function loadImg(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+
+function canvasFrom(img, sx, sy, w, h, scale) {
+  const c = document.createElement("canvas");
+  c.width = w * scale; c.height = h * scale;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, sx, sy, w, h, 0, 0, w * scale, h * scale);
+  return c;
+}
+
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+async function show(id) {
+  id = Number(id);
+  if (!Number.isInteger(id) || id < 1 || id > SUPPLY) { $("status").textContent = "Pick a number from 1 to 1337."; return; }
+  $("id").value = id;
+  history.replaceState(null, "", "#" + id);
+  $("status").textContent = "Reading #" + id + " from Ethereum...";
+  $("game").style.display = "none"; $("game").removeAttribute("src");
+  try {
+    const hex = await ethCall("0xc87b56dd" + id.toString(16).padStart(64, "0"));
+    const meta = parseDataJson(decodeString(hex));
+    current = { id, meta };
+    render(id, meta);
+    $("status").textContent = "";
+  } catch (e) {
+    $("status").textContent = "Couldn't read #" + id + ". It may not be minted yet, or the RPC is busy. Try again.";
+    console.error(e);
+  }
+}
+
+async function render(id, meta) {
+  $("card").style.display = "block";
+  $("name").textContent = meta.name;
+  $("art").src = meta.image;
+  $("art").alt = meta.name;
+  $("traits").innerHTML = (meta.attributes || []).map(a => `<tr><td>${a.trait_type}</td><td>${a.value}</td></tr>`).join("");
+  $("dlsvg").href = meta.image; $("dlsvg").download = `manings-${id}.svg`;
+  $("dljson").href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(meta, null, 2));
+  $("dljson").download = `manings-${id}.json`;
+
+  // Pull the embedded PNG layers out of the SVG.
+  const svg = b64ToText(meta.image);
+  const pngs = [...svg.matchAll(/href="(data:image\/png;base64,[^"]+)"/g)].map(m => m[1]);
+  const traits = Object.fromEntries((meta.attributes || []).map(a => [a.trait_type, a.value]));
+  const spriteNames = ["Type", "Body", "Eyes", "Headwear"];
+  const box = $("layers"); box.innerHTML = "";
+  const imgs = await Promise.all(pngs.map(loadImg));
+  const sprites = [];
+
+  imgs.forEach((img, i) => {
+    let label, detail, crop;
+    if (i === 0) {
+      label = "Background"; detail = (traits.Biome || "biome") + ", 32x32 crop";
+      crop = [16, 128, 32, 32];
+    } else {
+      const name = pngs.length === 5 ? spriteNames[i - 1] : "Layer " + i;
+      label = name; detail = (traits[name] ? traits[name] + ", " : "") + `idle, ${img.width / 32} frames of 32x32`;
+      crop = [0, 0, img.width, img.height];
+      sprites.push(img);
+    }
+    const preview = canvasFrom(img, ...crop, 4);
+    const file = `manings-${id}-${slug(label)}${traits[label] ? "-" + slug(traits[label]) : ""}`;
+    const native = canvasFrom(img, ...crop, 1).toDataURL();
+    const big = canvasFrom(img, ...crop, SCALE).toDataURL();
+    const el = document.createElement("div");
+    el.className = "layer";
+    el.innerHTML = `<b>${label}</b><span>${detail}</span><a download="${file}.png" href="${native}">native</a><a download="${file}@20x.png" href="${big}">20x</a>`;
+    el.prepend(preview);
+    box.appendChild(el);
+  });
+
+  // Flatten background + sprite layers into one idle sprite sheet.
+  if (sprites.length) {
+    const frames = sprites[0].width / 32;
+    const c = document.createElement("canvas");
+    c.width = frames * 32 * SCALE; c.height = 32 * SCALE;
+    const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = false;
+    for (let f = 0; f < frames; f++) {
+      ctx.drawImage(imgs[0], 16, 128, 32, 32, f * 32 * SCALE, 0, 32 * SCALE, 32 * SCALE);
+      for (const s of sprites) ctx.drawImage(s, f * 32, 0, 32, 32, f * 32 * SCALE, 0, 32 * SCALE, 32 * SCALE);
+    }
+    $("dlsheet").href = c.toDataURL();
+    $("dlsheet").download = `manings-${id}-idle-sheet@20x.png`;
+  }
+}
+
+$("f").addEventListener("submit", (e) => { e.preventDefault(); show($("id").value); });
+$("rand").addEventListener("click", () => show(1 + Math.floor(Math.random() * SUPPLY)));
+$("play").addEventListener("click", () => {
+  if (!current) return;
+  $("game").src = current.meta.animation_url;
+  $("game").style.display = "block";
+  $("game").scrollIntoView({ behavior:"smooth", block:"center" });
+});
+
+show(location.hash.slice(1) || 1061);
+</script>
+</body>
+</html>

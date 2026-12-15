@@ -1,0 +1,16 @@
+# The Manings: token lookup
+
+The Manings are 1,337 CC0 pixel characters by Maning (https://x.com/Maniinng), fully onchain on Ethereum.
+
+Contract: 0xb57f168a86bf9e32dcb273b5dd1319674219e018 (Ethereum mainnet, ERC-721)
+
+To get any Maning, call tokenURI(id) for id 1 to 1337 on any public Ethereum RPC. It returns
+data:application/json (URL-encoded) with:
+- name
+- attributes: Type, Body, Eyes, Headwear, Biome, Level Length, Objective
+- image: an SVG (base64). Inside are 5 PNG layers: a 320x192 biome background (the character sits at x=16, y=128),
+  then Type, Body, Eyes and Headwear as idle sprite strips of 32x32 frames (5 frames on the tokens checked).
+- animation_url: a self-contained HTML playable level for that token.
+
+No API key or server is needed. index.html in this folder does all of this in the browser.
+Please credit "The Manings by Maning (CC0)".

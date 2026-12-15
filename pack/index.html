@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Manings #1061: asset pack</title>
+<style>
+body{margin:0;background:#07090f;color:#cfd6e4;font:14px/1.5 ui-monospace,Menlo,monospace}
+header{padding:32px 24px 8px;max-width:1100px;margin:auto}
+h1{margin:0;color:#7bea3a;font-size:22px}
+header p{margin:6px 0;color:#8a97ad}
+header a{color:#cfd6e4}
+.hero{display:flex;gap:20px;align-items:center;margin:20px 0}
+.hero img{width:128px;height:128px;image-rendering:pixelated;background:#0d1320;border:1px solid #1d2638}
+h2{max-width:1100px;margin:28px auto 8px;padding:0 24px;font-size:13px;letter-spacing:2px;color:#6f7d96;text-transform:uppercase}
+.grid{max-width:1100px;margin:auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#0d1320;border:1px solid #1d2638;padding:10px;display:flex;flex-direction:column;gap:6px}
+.card .im{height:110px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#111827 0 25%,#0d1320 0 50%) 0 0/16px 16px}
+.card img{max-width:100%;max-height:100px;image-rendering:pixelated}
+.card b{font-size:12px;color:#e6ebf3}
+.card small{color:#8a97ad;font-size:11px}
+.card a{color:#7bea3a;font-size:11px;word-break:break-all}
+footer{max-width:1100px;margin:32px auto;padding:0 24px;color:#6f7d96;font-size:12px}
+</style></head><body>
+<header>
+<h1>The Manings #1061: asset pack</h1>
+<p>Pixel art by <a href="https://x.com/Maniinng">Maning</a> from <a href="https://maning.art/themanings/">The Manings</a>. CC0, use it for anything.</p>
+<p>Every file below lives onchain with ABX FS and has a permanent URL. Agents: read <a href="manifest.json">manifest.json</a> or <a href="llms.txt">llms.txt</a>.</p>
+<div class="hero"><img src="character/walk.gif" alt="Maning #1061 walking"><img src="character/idle.gif" alt="Maning #1061 idle"></div>
+</header>
+<main id="m"></main>
+<footer>Files are the original pixel art upscaled 20x. Divide by 20 for native size.</footer>
+<script>
+fetch('manifest.json').then(r=>r.json()).then(m=>{
+  const main=document.getElementById('m');
+  for(const kind of ['character','tile','object','enemy']){
+    const list=m.assets.filter(a=>a.kind===kind); if(!list.length) continue;
+    const h=document.createElement('h2'); h.textContent=kind+'s ('+list.length+')'; main.appendChild(h);
+    const g=document.createElement('div'); g.className='grid'; main.appendChild(g);
+    for(const a of list){
+      const url=new URL(a.path,location.href).href, name=a.path.split('/').pop();
+      const c=document.createElement('div'); c.className='card';
+      c.innerHTML=`<div class="im"><img src="${a.path}" alt=""></div><b>${name}</b><small>${a.description}</small><small>${a.native_px[0]}x${a.native_px[1]} native</small><a href="${url}">${url}</a>`;
+      g.appendChild(c);
+    }
+  }
+});
+</script>
+</body></html>

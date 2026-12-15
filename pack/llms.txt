@@ -1,0 +1,13 @@
+# The Manings #1061: asset pack (CC0)
+
+Pixel art by Maning (https://x.com/Maniinng), from The Manings, 1337 fully onchain pixel characters.
+This folder is stored onchain with ABX FS. Every file has a permanent URL. Public domain (CC0): use it for anything.
+
+Start with manifest.json in this folder. It lists every file with:
+- path (relative to this folder)
+- kind: character | tile | object | enemy
+- description: what it is and how to use it
+- size_px and native_px (files are upscaled 20x; divide by 20 for native pixels)
+
+Character: Maning #1061 (green skull, black top hat with red band, olive coat). Biome: Lab.
+Render with image-rendering: pixelated. Credit "Maning, The Manings #1061 (CC0)" when you can.

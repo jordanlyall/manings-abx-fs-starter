@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Maning #1061: Lab Run</title>
+<style>
+  html,body{margin:0;height:100%;background:#05070c;color:#cfd6e4;font:12px/1.4 ui-monospace,Menlo,monospace;overflow:hidden}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:320px;height:180px;overflow:hidden;background:linear-gradient(#0d1320,#070a12);transform-origin:center;image-rendering:pixelated}
+  #stage img,#stage .s{position:absolute;image-rendering:pixelated;pointer-events:none}
+  #world{position:absolute;left:0;top:0;width:2000px;height:180px;will-change:transform}
+  .e{background-repeat:no-repeat;background-size:68px 34px;width:34px;height:34px;animation:w .5s steps(1) infinite}
+  @keyframes w{0%{background-position:0 0}50%{background-position:-34px 0}}
+  #hud{position:absolute;left:4px;top:3px;font-size:7px;color:#9fb0cc;letter-spacing:.5px}
+  .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,7,12,.78);text-align:center;font-size:8px;gap:4px}
+  .ov b{font-size:12px;color:#7bea3a}
+  .hide{display:none!important}
+  #credit{position:fixed;left:0;right:0;bottom:8px;text-align:center;font-size:11px;color:#6f7d96}
+  #credit a{color:#9fb0cc}
+  #pad{position:fixed;bottom:34px;left:0;right:0;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}
+  #pad div{display:flex;gap:10px}
+  #pad button{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:2px solid #2a3550;background:rgba(20,28,45,.7);color:#cfd6e4;font:18px ui-monospace,monospace}
+  @media (pointer:coarse){#pad{display:flex}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="world"></div>
+  <div id="hud"></div>
+  <div class="ov" id="start"><b>#1061: LAB RUN</b><div>arrows or A/D to move, space to jump</div><div>stomp the guys, reach the terminal</div><div>press any key or tap to start</div></div>
+  <div class="ov hide" id="win"><b>LAB CLEARED</b><div id="wintime"></div><div>press any key or tap to run again</div></div>
+</div></div>
+<div id="pad"><div><button data-k="L">&#9664;</button><button data-k="R">&#9654;</button></div><div><button data-k="J">&#9650;</button></div></div>
+<div id="credit">Art: <a href="https://maning.art/themanings/" target="_blank" rel="noopener">The Manings</a> #1061 by <a href="https://x.com/Maniinng" target="_blank" rel="noopener">Maning</a> (CC0). Stored onchain with ABX FS.</div>
+<script>
+(()=>{
+const A='a/', world=document.getElementById('world'), stage=document.getElementById('stage');
+const GY=148, W=1640;
+const el=(tag,src,x,y,w,h,cls)=>{const e=document.createElement(tag);if(src&&tag==='img')e.src=A+src;if(cls)e.className=cls;Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});world.appendChild(e);return e;};
+
+// background decor (sizes are native pixels: file size / 20)
+const decor=[['large-wall-vent.png',60,17,32],['ventilated-wall-panel.png',190,16,32],['small-specimen-tank.png',250,19,32],['electrical-hazard-sign.png',470,16,18,-40],
+ ['research-workstation.png',600,47,26],['large-wall-vent.png',830,17,32],['small-specimen-tank.png',980,19,32],['ventilated-wall-panel.png',1010,16,32],
+ ['electrical-hazard-sign.png',1180,16,18,-44],['research-workstation.png',1330,47,26],['large-wall-vent.png',1470,17,32]];
+for(const [s,x,w,h,dy=0] of decor) el('img',s,x,GY-h+dy,w,h);
+
+// ground segments
+const ground=[[0,400],[440,760],[810,1200],[1240,W]];
+let t=0;for(const [a,b] of ground) for(let x=a;x<b;x+=16) el('img','lab-ground-'+((t++%7)+1)+'.png',x,GY,16,32);
+// platforms: [file,x,y,w]  (walkable top = y, visible height 10)
+const plats=[['platform-2.png',300,112,48],['platform-1.png',540,102,64],['platform-2.png',900,104,48],['platform-1.png',1030,80,64],['platform-2.png',1380,100,48]];
+for(const [s,x,y,w] of plats) el('img',s,x,y,w,16);
+const solids=[...ground.map(([a,b])=>({x:a,y:GY,w:b-a})),...plats.map(([,x,y,w])=>({x:x+1,y,w:w-2}))];
+
+// exit terminal
+const exitX=1590; el('img','wall-monitor.png',exitX,GY-17-14,18,17);
+
+// enemies: sheet, patrol min,max
+const enemyDefs=[['the-guy-gato.png',480,740],['the-guy-1337.png',850,1150],['the-guy-gato.png',1280,1520],['the-guy-1337.png',544,604,102]];
+let enemies=[];
+function spawnEnemies(){enemies.forEach(e=>e.d.remove());enemies=enemyDefs.map(([s,a,b,top=GY])=>{const d=el('div',null,a,top-34,34,34,'s e');d.style.backgroundImage=`url(${A+s})`;return{d,x:a,y:top-34,a,b,v:.45,alive:true};});}
+
+// player
+const P=el('img','idle.gif',0,0,32,32);
+let p, camX=0, keys={}, started=false, won=false, t0=0, stomps=0;
+function reset(){p={x:20,y:GY-32,vx:0,vy:0,on:false,face:1,cp:20};stomps=0;spawnEnemies();t0=performance.now();won=false;}
+const hb=()=>({l:p.x+10,r:p.x+22,t:p.y+6,b:p.y+32});
+
+function step(){
+  if(started&&!won){
+    const L=keys.L, R=keys.R;
+    p.vx=(R?1.6:0)-(L?1.6:0); if(p.vx) p.face=p.vx>0?1:-1;
+    if(keys.J&&p.on){p.vy=-5.3;p.on=false;}
+    if(!keys.J&&p.vy<-2) p.vy=-2; // short hop on release
+    p.vy=Math.min(p.vy+.28,6);
+    p.x=Math.max(0,Math.min(W-24,p.x+p.vx));
+    const oldB=p.y+32; p.y+=p.vy; p.on=false;
+    for(const s of solids){const h=hb(); if(h.r>s.x&&h.l<s.x+s.w&&p.vy>=0&&oldB<=s.y+.01&&h.b>=s.y){p.y=s.y-32;p.vy=0;p.on=true;}}
+    if(p.on&&p.y+32===GY){const seg=ground.find(([a,b])=>p.x+16>a&&p.x+16<b); if(seg&&seg[0]+4>p.cp) p.cp=seg[0]+4;}
+    if(p.y>200) die();
+    for(const e of enemies){ if(!e.alive) continue;
+      e.x+=e.v; if(e.x<e.a||e.x>e.b-34){e.v=-e.v;e.x+=e.v;}
+      e.d.style.left=e.x+'px'; e.d.style.transform=e.v<0?'scaleX(-1)':'';
+      const h=hb(), el_={l:e.x+8,r:e.x+27,t:e.y+20,b:e.y+34};
+      if(h.r>el_.l&&h.l<el_.r&&h.b>el_.t&&h.t<el_.b){
+        if(p.vy>0&&h.b-p.vy<=el_.t+3){e.alive=false;e.d.style.opacity=.0;p.vy=-4;stomps++;}
+        else die();
+      }
+    }
+    if(p.x+16>=exitX){won=true;const s=((performance.now()-t0)/1000).toFixed(1);document.getElementById('wintime').textContent=`${s}s, ${stomps} stomped`;document.getElementById('win').classList.remove('hide');}
+  }
+  const moving=p.vx!==0&&p.on, src=A+(moving?'walk.gif':'idle.gif');
+  if(!P.src.endsWith(src)) P.src=src;
+  Object.assign(P.style,{left:Math.round(p.x)+'px',top:Math.round(p.y)+'px',transform:p.face<0?'scaleX(-1)':''});
+  camX=Math.round(Math.max(0,Math.min(W-320,p.x-130)));
+  world.style.transform=`translateX(${-camX}px)`;
+  document.getElementById('hud').textContent=started&&!won?`#1061  ${((performance.now()-t0)/1000).toFixed(1)}s`:'';
+  requestAnimationFrame(step);
+}
+function die(){p.x=p.cp;p.y=GY-32;p.vx=0;p.vy=0;}
+
+function go(){if(!started||won){document.getElementById('start').classList.add('hide');document.getElementById('win').classList.add('hide');reset();started=true;}}
+const map={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J'};
+addEventListener('keydown',e=>{if(map[e.code]){keys[map[e.code]]=true;e.preventDefault();} if(!started||won) go();});
+addEventListener('keyup',e=>{if(map[e.code]) keys[map[e.code]]=false;});
+stage.addEventListener('pointerdown',go);
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();go();keys[k]=true;});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+
+function fit(){const k=Math.max(1,Math.floor(Math.min(innerWidth/320,(innerHeight-60)/180)*10)/10);stage.style.transform=`scale(${k})`;}
+addEventListener('resize',fit);fit();
+reset();started=false;step();
+})();
+</script>
+</body>
+</html>

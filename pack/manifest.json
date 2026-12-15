@@ -1,0 +1,278 @@
+{
+ "name": "The Manings #1061: asset pack",
+ "artist": "Maning (https://x.com/Maniinng)",
+ "collection": "The Manings, 1337 fully onchain pixel characters (https://maning.art/themanings/)",
+ "token": 1061,
+ "biome": "Lab",
+ "license": "CC0 1.0 (public domain)",
+ "scale": "Every file is the original pixel art upscaled 20x with nearest-neighbor. Divide by 20 for native size; render with image-rendering: pixelated.",
+ "how_to_use": "Paths are relative to this file. Fetch any path from the same folder. No API key, no contract decoding.",
+ "assets": [
+  {
+   "path": "character/idle.gif",
+   "kind": "character",
+   "description": "Idle animation, loops",
+   "size_px": [
+    640,
+    640
+   ],
+   "native_px": [
+    32,
+    32
+   ],
+   "frames": 5,
+   "frame_ms": 180
+  },
+  {
+   "path": "character/static.png",
+   "kind": "character",
+   "description": "Maning #1061 standing, single frame",
+   "size_px": [
+    640,
+    640
+   ],
+   "native_px": [
+    32,
+    32
+   ]
+  },
+  {
+   "path": "character/walk.gif",
+   "kind": "character",
+   "description": "Walk cycle, faces right, loops (mirror for left)",
+   "size_px": [
+    640,
+    640
+   ],
+   "native_px": [
+    32,
+    32
+   ],
+   "frames": 8,
+   "frame_ms": 180
+  },
+  {
+   "path": "enemies/the-guy-1337.png",
+   "kind": "enemy",
+   "description": "The Guy 1337. Sprite sheet: 2 frames side by side, 34x34 native each, alternate for a walk",
+   "size_px": [
+    1360,
+    680
+   ],
+   "native_px": [
+    68,
+    34
+   ],
+   "frames": 2
+  },
+  {
+   "path": "enemies/the-guy-gato.png",
+   "kind": "enemy",
+   "description": "The Guy Gato. Sprite sheet: 2 frames side by side, 34x34 native each, alternate for a walk",
+   "size_px": [
+    1360,
+    680
+   ],
+   "native_px": [
+    68,
+    34
+   ],
+   "frames": 2
+  },
+  {
+   "path": "objects/electrical-hazard-sign.png",
+   "kind": "object",
+   "description": "Electrical hazard sign, wall-mounted decor",
+   "size_px": [
+    320,
+    360
+   ],
+   "native_px": [
+    16,
+    18
+   ]
+  },
+  {
+   "path": "objects/large-wall-vent.png",
+   "kind": "object",
+   "description": "Large wall vent, background decor",
+   "size_px": [
+    340,
+    640
+   ],
+   "native_px": [
+    17,
+    32
+   ]
+  },
+  {
+   "path": "objects/research-workstation.png",
+   "kind": "object",
+   "description": "Research workstation with screens, sits on the ground",
+   "size_px": [
+    940,
+    520
+   ],
+   "native_px": [
+    47,
+    26
+   ]
+  },
+  {
+   "path": "objects/small-specimen-tank.png",
+   "kind": "object",
+   "description": "Small specimen tank with green liquid, sits on the ground",
+   "size_px": [
+    380,
+    640
+   ],
+   "native_px": [
+    19,
+    32
+   ]
+  },
+  {
+   "path": "objects/ventilated-wall-panel.png",
+   "kind": "object",
+   "description": "Ventilated wall panel, background decor",
+   "size_px": [
+    320,
+    640
+   ],
+   "native_px": [
+    16,
+    32
+   ]
+  },
+  {
+   "path": "objects/wall-monitor.png",
+   "kind": "object",
+   "description": "Wall monitor / terminal",
+   "size_px": [
+    360,
+    340
+   ],
+   "native_px": [
+    18,
+    17
+   ]
+  },
+  {
+   "path": "tiles/lab-ground-1.png",
+   "kind": "tile",
+   "description": "Lab ground tile 1 of 7. Tiles horizontally; mix 1-7 for variety. Top edge is the floor",
+   "size_px": [
+    320,
+    640
+   ],
+   "native_px": [
+    16,
+    32
+   ]
+  },
+  {
+   "path": "tiles/lab-ground-2.png",
+   "kind": "tile",
+   "description": "Lab ground tile 2 of 7. Tiles horizontally; mix 1-7 for variety. Top edge is the floor",
+   "size_px": [
+    320,
+    640
+   ],
+   "native_px": [
+    16,
+    32
+   ]
+  },
+  {
+   "path": "tiles/lab-ground-3.png",
+   "kind": "tile",
+   "description": "Lab ground tile 3 of 7. Tiles horizontally; mix 1-7 for variety. Top edge is the floor",
+   "size_px": [
+    320,
+    640
+   ],
+   "native_px": [
+    16,
+    32
+   ]
+  },
+  {
+   "path": "tiles/lab-ground-4.png",
+   "kind": "tile",
+   "description": "Lab ground tile 4 of 7. Tiles horizontally; mix 1-7 for variety. Top edge is the floor",
+   "size_px": [
+    320,
+    640
+   ],
+   "native_px": [
+    16,
+    32
+   ]
+  },
+  {
+   "path": "tiles/lab-ground-5.png",
+   "kind": "tile",
+   "description": "Lab ground tile 5 of 7. Tiles horizontally; mix 1-7 for variety. Top edge is the floor",
+   "size_px": [
+    320,
+    640
+   ],
+   "native_px": [
+    16,
+    32
+   ]
+  },
+  {
+   "path": "tiles/lab-ground-6.png",
+   "kind": "tile",
+   "description": "Lab ground tile 6 of 7. Tiles horizontally; mix 1-7 for variety. Top edge is the floor",
+   "size_px": [
+    320,
+    640
+   ],
+   "native_px": [
+    16,
+    32
+   ]
+  },
+  {
+   "path": "tiles/lab-ground-7.png",
+   "kind": "tile",
+   "description": "Lab ground tile 7 of 7. Tiles horizontally; mix 1-7 for variety. Top edge is the floor",
+   "size_px": [
+    320,
+    640
+   ],
+   "native_px": [
+    16,
+    32
+   ]
+  },
+  {
+   "path": "tiles/platform-1.png",
+   "kind": "tile",
+   "description": "Floating lab platform, wide. Walkable top edge at y=0",
+   "size_px": [
+    1280,
+    320
+   ],
+   "native_px": [
+    64,
+    16
+   ]
+  },
+  {
+   "path": "tiles/platform-2.png",
+   "kind": "tile",
+   "description": "Floating lab platform, short. Walkable top edge at y=0",
+   "size_px": [
+    960,
+    320
+   ],
+   "native_px": [
+    48,
+    16
+   ]
+  }
+ ]
+}
